@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-3">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <img src="{{ url_for('web.static', filename='img/favicon.png') }}"
+                class="d-inline-block align-text-top img-thumbnail rounded-circle" width="64">
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="/">Home</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="row">
+        <div class="col">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            {% if category == 'error' %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% elif category == 'success' %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% else %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <div class="card shadow mb-5 bg-body rounded">
+        <div class="card-body">
+            <form method="get">
+                <div class="row">
+                    <div class="col-auto">
+                        <select class="form-select" id="selectRoot" name="root">
+                            {% for root in data['roots'] %}
+                            <option value="{{ root.id }}">{{ root['name'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary mb-3">Check</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="chartdiv" style="width: 100%; height: 800px;"></div>
+    <br>
+</div>
+
+{% endblock %}
+
+{% block script %}
+
+<script src="//cdn.amcharts.com/lib/4/core.js"></script>
+<script src="//cdn.amcharts.com/lib/4/charts.js"></script>
+<script src="//cdn.amcharts.com/lib/4/plugins/forceDirected.js"></script>
+<script>
+
+    document.getElementById('')
+
+    document.addEventListener('load', (e) => {
+        rootId
+    })
+    // Create chart
+    var chart = am4core.create("chartdiv", am4plugins_forceDirected.ForceDirectedTree);
+    chart.zoomable = true;
+
+
+    // Create series
+    var series = chart.series.push(new am4plugins_forceDirected.ForceDirectedSeries())
+
+    // Set data
+    series.data = [{
+        "name": "First",
+        "children": [{
+            "name": "A1", "value": 100
+        }, {
+            "name": "A2", "value": 60
+        }, {
+            "name": "A3", "value": 30
+        }]
+    }];
+
+    // Set up data fields
+    series.dataFields.fixed = "fixed";
+    series.dataFields.value = "value";
+    series.dataFields.name = "name";
+    series.dataFields.children = "children";
+
+    // Add labels
+    series.nodes.template.label.text = "{name}\n{value}";
+    series.fontSize = 10;
+    series.minRadius = 40;
+    series.maxRadius = 70;
+
+    series.nodes.template.events.on("hit", function (event) {
+        if (event.target.isActive) {
+            chart.zoomToDataItem(event.target.dataItem, 3, true)
+        }
+        else {
+            chart.zoomOut();
+        }
+    });
+</script>
+
+{% endblock %}
